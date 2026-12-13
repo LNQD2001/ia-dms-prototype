@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة الوثائق الإلكترونية | هيئة التأمين (IA-EDMS)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+    body {
+      font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .nav-item.active {
+      background-color: #1e3a5f;
+      color: #ffffff;
+      border-right: 4px solid #14b8a6;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Work Email Login Overlay -->
+  <div id="loginOverlay" class="fixed inset-0 z-50 bg-[#0b1f33] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 sm:p-8 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0f2942] text-teal-300 flex items-center justify-center shadow-md">
+          <i data-lucide="shield-check" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-800">بوابة نظام إدارة الوثائق (IA-EDMS)</h2>
+        <p class="text-xs text-slate-500">تسجيل الدخول بالحساب الوظيفي المعتمد في هيئة التأمين</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">البريد الإلكتروني الوظيفي *</label>
+          <input id="loginEmail" type="email" required placeholder="name@ia.gov.sa" dir="ltr" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-left focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">كلمة المرور / رمز نفاذ *</label>
+          <input id="loginPassword" type="password" required value="••••••••" dir="ltr" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-left focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0f2942] hover:bg-[#1a3f63] text-white font-bold transition shadow-sm">دخول للنظام</button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-200 space-y-2">
+        <p class="text-xs font-bold text-slate-600 text-center">حسابات تجريبية سريعة لاختبار الصلاحيات (RBAC):</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <button type="button" data-demo-email="admin@ia.gov.sa" class="demo-login-btn p-2 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-right transition">
+            <div class="font-bold text-slate-800">مدير الوثائق</div>
+            <div class="text-[11px] text-slate-500 font-mono" dir="ltr">admin@ia.gov.sa</div>
+            <div class="text-[10px] text-rose-600 font-semibold">سري للغاية (كامل)</div>
+          </button>
+          <button type="button" data-demo-email="inspector@ia.gov.sa" class="demo-login-btn p-2 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-right transition">
+            <div class="font-bold text-slate-800">مفتش رقابي</div>
+            <div class="text-[11px] text-slate-500 font-mono" dir="ltr">inspector@ia.gov.sa</div>
+            <div class="text-[10px] text-amber-600 font-semibold">سري (التراخيص والتفتيش)</div>
+          </button>
+          <button type="button" data-demo-email="licensing@ia.gov.sa" class="demo-login-btn p-2 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-right transition">
+            <div class="font-bold text-slate-800">أخصائي تراخيص</div>
+            <div class="text-[11px] text-slate-500 font-mono" dir="ltr">licensing@ia.gov.sa</div>
+            <div class="text-[10px] text-blue-600 font-semibold">مقيد (التراخيص فقط)</div>
+          </button>
+          <button type="button" data-demo-email="complaints@ia.gov.sa" class="demo-login-btn p-2 rounded-lg border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-right transition">
+            <div class="font-bold text-slate-800">موظف شكاوى</div>
+            <div class="text-[11px] text-slate-500 font-mono" dir="ltr">complaints@ia.gov.sa</div>
+            <div class="text-[10px] text-emerald-600 font-semibold">مقيد (الشكاوى فقط)</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden bg-[#0f2942] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-teal-500/20 border border-teal-400/40 flex items-center justify-center">
+        <i data-lucide="shield-check" class="w-5 h-5 text-teal-300"></i>
+      </div>
+      <div>
+        <div class="font-bold text-sm leading-tight">هيئة التأمين</div>
+        <div class="text-[11px] text-slate-300">نظام إدارة الوثائق (IA-EDMS)</div>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" type="button" class="p-2 rounded-lg hover:bg-white/10" aria-label="فتح القائمة">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-64 bg-[#0f2942] text-slate-100 flex flex-col justify-between transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl shrink-0">
+    <div>
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-6 h-6 text-teal-300"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-base text-white leading-tight">هيئة التأمين</h1>
+            <p class="text-xs text-teal-300">نظام إدارة الوثائق</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1 text-slate-300 hover:text-white" aria-label="إغلاق القائمة">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="p-3 space-y-1" id="mainNav">
+        <button type="button" data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-white/10 text-right">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>لوحة القيادة</span>
+        </button>
+        <button type="button" data-tab="documents" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-white/10 text-right">
+          <i data-lucide="folder-kanban" class="w-4 h-4 shrink-0"></i>
+          <span>مستودع الوثائق</span>
+        </button>
+        <button type="button" data-tab="taxonomy" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-white/10 text-right">
+          <i data-lucide="git-fork" class="w-4 h-4 shrink-0"></i>
+          <span>شجرة التصنيف (NCAR)</span>
+        </button>
+        <button type="button" data-tab="workflow" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-white/10 text-right">
+          <i data-lucide="workflow" class="w-4 h-4 shrink-0"></i>
+          <span>سير عمل التعاميم</span>
+        </button>
+        <button type="button" data-tab="evaluation" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition hover:bg-white/10 text-right">
+          <i data-lucide="award" class="w-4 h-4 shrink-0"></i>
+          <span>تقييم الموردين (RFP)</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t border-white/10 bg-black/20 text-xs space-y-2.5">
+      <div class="space-y-0.5">
+        <div id="userRoleLabel" class="font-bold text-white truncate">مدير الوثائق</div>
+        <div id="userEmailLabel" class="text-[11px] text-teal-300 font-mono truncate" dir="ltr">admin@ia.gov.sa</div>
+        <div id="userClearanceLabel" class="text-[11px] text-slate-300">الصلاحية: سري للغاية</div>
+      </div>
+      <button id="logoutBtn" type="button" class="w-full py-1.5 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        <span>تبديل الحساب / خروج</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- Top Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div>
+        <h2 id="pageTitle" class="text-xl font-bold text-slate-800">لوحة القيادة التنفيذية</h2>
+        <p id="pageSubtitle" class="text-xs sm:text-sm text-slate-500">نظرة شاملة على مستودع الوثائق والامتثال لـ NCAR وضوابط NCA</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-teal-600"></i>
+          تشفير AES-256 / TLS 1.3
+        </span>
+        <button id="openAddDocBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0f2942] hover:bg-[#1a3f63] text-white text-sm font-medium transition shadow-sm">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+          <span>إضافة وثيقة جديدة</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">إجمالي الوثائق المؤرشفة</p>
+            <p id="kpiTotalDocs" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+            <p class="text-xs text-emerald-600 mt-1">مفهرسة وفق NCAR</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="files" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">وثائق تحت التجميد القانوني</p>
+            <p id="kpiLegalHold" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            <p class="text-xs text-slate-500 mt-1">محمية من الإتلاف الآلي</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="scale" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">تعاميم قيد سير العمل</p>
+            <p id="kpiActiveWorkflows" class="text-2xl font-extrabold text-teal-600 mt-1">0</p>
+            <p class="text-xs text-slate-500 mt-1">مراجعة واعتماد إلكتروني</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+            <i data-lucide="git-pull-request" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">نسبة الامتثال للبيانات الوصفية</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-1">100%</p>
+            <p class="text-xs text-slate-500 mt-1">متوافق مع JSON Schema</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-slate-800 mb-4 text-sm">توزيع الوثائق حسب الفئة التنظيمية</h3>
+          <div class="relative h-64">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-slate-800 mb-4 text-sm">توزيع مستويات السرية (NDMO / NCA)</h3>
+          <div class="relative h-64">
+            <canvas id="securityChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DOCUMENTS REPOSITORY -->
+    <section id="tab-documents" class="tab-panel hidden space-y-4">
+      <div id="rbacBanner" class="px-4 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span id="rbacBannerText">جاري التحقق من صلاحيات الوصول...</span>
+        <span class="font-semibold text-blue-700">سياسة الأقل صلاحية (NCA RBAC)</span>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3">
+        <div class="flex-1 relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-3"></i>
+          <input id="docSearchInput" type="text" placeholder="ابحث بعنوان الوثيقة، رمز NCAR، أو اسم الشركة..." class="w-full pr-9 pl-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <select id="docCatFilter" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <option value="ALL">جميع الفئات</option>
+          <option value="01">01 - تنظيمية وتشريعية</option>
+          <option value="02">02 - رقابية وتراخيص</option>
+          <option value="03">03 - مالية وإدارية</option>
+        </select>
+        <select id="docSecFilter" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <option value="ALL">جميع مستويات السرية</option>
+          <option value="PUBLIC">عام</option>
+          <option value="RESTRICTED">مقيد</option>
+          <option value="CONFIDENTIAL">سري</option>
+          <option value="TOP_SECRET">سري للغاية</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+              <tr>
+                <th class="px-4 py-3">رمز NCAR</th>
+                <th class="px-4 py-3">عنوان الوثيقة</th>
+                <th class="px-4 py-3">الجهة / الشركة</th>
+                <th class="px-4 py-3">السرية</th>
+                <th class="px-4 py-3">الحفظ</th>
+                <th class="px-4 py-3">الحالة</th>
+                <th class="px-4 py-3 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="docsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NCAR TAXONOMY -->
+    <section id="tab-taxonomy" class="tab-panel hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-3"></i>
+          <input id="taxSearchInput" type="text" placeholder="ابحث في رموز التصنيف أو نوع الوثيقة..." class="w-full pr-9 pl-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" data-tax-filter="ALL" class="tax-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2942] text-white">الكل</button>
+          <button type="button" data-tax-filter="01" class="tax-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">01 التنظيمية</button>
+          <button type="button" data-tax-filter="02" class="tax-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">02 الرقابية</button>
+          <button type="button" data-tax-filter="03" class="tax-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">03 المالية</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+              <tr>
+                <th class="px-4 py-3">الرمز الموحد</th>
+                <th class="px-4 py-3">نوع الوثيقة</th>
+                <th class="px-4 py-3">القطاع</th>
+                <th class="px-4 py-3">التصنيف الأمني</th>
+                <th class="px-4 py-3">مدة الحفظ</th>
+                <th class="px-4 py-3">المصير النهائي</th>
+              </tr>
+            </thead>
+            <tbody id="taxonomyTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CIRCULAR WORKFLOW -->
+    <section id="tab-workflow" class="tab-panel hidden space-y-5">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-slate-800">محرك مسار العمل لإصدار وتعميم اللوائح والتعاميم</h3>
+            <p class="text-xs text-slate-500">تتبع المراحل الست من المسودة وحتى التوقيع عبر «نفاذ» والتعميم عبر واجهات الربط (APIs)</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-semibold">SLA: تصعيد تلقائي بعد 24 ساعة</span>
+        </div>
+        <div id="workflowList" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: RFP VENDOR EVALUATION -->
+    <section id="tab-evaluation" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800">حاسبة التقييم الفني للموردين (من 0 إلى 5 لكل محور)</h3>
+              <p class="text-xs text-slate-500">الأوزان المعتمدة في كراسة الشروط | الحد الأدنى للتأهل الفني: 70 نقطة</p>
+            </div>
+            <button id="resetEvalBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700">إعادة ضبط</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="px-3 py-2.5">المحور الفني</th>
+                  <th class="px-3 py-2.5 text-center">الوزن</th>
+                  <th class="px-3 py-2.5 text-center">المورد أ</th>
+                  <th class="px-3 py-2.5 text-center">المورد ب</th>
+                  <th class="px-3 py-2.5 text-center">المورد ج</th>
+                </tr>
+              </thead>
+              <tbody id="evalTableBody" class="divide-y divide-slate-100"></tbody>
+              <tfoot class="bg-slate-50 font-bold border-t-2 border-slate-300">
+                <tr>
+                  <td class="px-3 py-3">الإجمالي الموزون (من 100)</td>
+                  <td class="px-3 py-3 text-center">100%</td>
+                  <td id="evalTotalA" class="px-3 py-3 text-center text-base">0.0</td>
+                  <td id="evalTotalB" class="px-3 py-3 text-center text-base">0.0</td>
+                  <td id="evalTotalC" class="px-3 py-3 text-center text-base">0.0</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 text-xs text-slate-600">حالة التأهل الفني (&ge; 70)</td>
+                  <td class="px-3 py-2.5"></td>
+                  <td id="evalStatusA" class="px-3 py-2.5 text-center"></td>
+                  <td id="evalStatusB" class="px-3 py-2.5 text-center"></td>
+                  <td id="evalStatusC" class="px-3 py-2.5 text-center"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-800 mb-3 text-sm">مقارنة الأداء الموزون للموردين</h3>
+            <div class="relative h-64">
+              <canvas id="evalChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+            <div class="font-bold text-slate-800">بوابات الإلزام قبل التقييم:</div>
+            <div>1. الاستضافة الكاملة داخل المملكة.</div>
+            <div>2. دعم اللغة العربية (RTL) والـ OCR.</div>
+            <div>3. الامتثال لضوابط NCA و NCAR.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Document Modal -->
+  <div id="addDocModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-bold text-slate-800">إضافة وفهرسة وثيقة جديدة (JSON Schema)</h3>
+        <button id="closeAddModalBtn" type="button" class="p-1 text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="addDocForm" class="space-y-4 text-sm">
+        <div id="fileDropZone" class="border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-4 bg-slate-50/70 transition text-center space-y-2">
+          <input id="newDocFile" type="file" accept=".pdf,image/*" class="hidden" />
+          <div class="flex flex-col items-center gap-1.5">
+            <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs font-semibold text-slate-700">اسحب ملف PDF أو صورة الوثيقة هنا، أو <button id="pickFileBtn" type="button" class="text-teal-700 underline hover:text-teal-800">اختر ملفاً من جهازك</button></div>
+            <div id="selectedFileInfo" class="text-[11px] text-slate-500">يدعم PDF, PNG, JPG مع استخلاص البيانات تلقائياً (Arabic OCR)</div>
+          </div>
+          <div id="ocrActionBar" class="hidden items-center justify-center gap-2 pt-1">
+            <button id="runOcrBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">
+              <i data-lucide="scan-text" class="w-3.5 h-3.5"></i>
+              <span>تشغيل محرك OCR واستخلاص البيانات</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">عنوان الوثيقة *</label>
+            <input id="newDocTitle" type="text" required placeholder="مثال: تقرير فحص شركة تأمين" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">اسم الكيان / الشركة *</label>
+            <input id="newDocEntity" type="text" required placeholder="مثال: التعاونية للتأمين" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">تصنيف NCAR *</label>
+            <select id="newDocNcar" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="IA-02-01-001">IA-02-01-001 (تراخيص)</option>
+              <option value="IA-02-02-001">IA-02-02-001 (تفتيش)</option>
+              <option value="IA-02-04-002">IA-02-04-002 (شكاوى)</option>
+              <option value="IA-01-01-002">IA-01-01-002 (تعميم)</option>
+              <option value="IA-03-02-001">IA-03-02-001 (عقد)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">السرية (NDMO) *</label>
+            <select id="newDocSecurity" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="PUBLIC">عام</option>
+              <option value="RESTRICTED">مقيد</option>
+              <option value="CONFIDENTIAL">سري</option>
+              <option value="TOP_SECRET">سري للغاية</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">نوع الملف التخصصي *</label>
+            <select id="newDocDomain" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+              <option value="LICENSING">LICENSING (التراخيص)</option>
+              <option value="INSPECTION">INSPECTION (التفتيش)</option>
+              <option value="COMPLAINTS">COMPLAINTS (الشكاوى)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="dynamicDomainFields" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3"></div>
+
+        <div class="flex items-center gap-2">
+          <input id="newDocLegalHold" type="checkbox" class="w-4 h-4 text-teal-600 rounded" />
+          <label for="newDocLegalHold" class="text-slate-700 font-medium">تفعيل التجميد القانوني (Legal Hold)</label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button id="cancelAddModalBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-[#0f2942] text-white font-medium hover:bg-[#1a3f63]">حفظ وفهرسة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Document Details Modal -->
+  <div id="docDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 id="detailTitle" class="text-base font-bold text-slate-800">تفاصيل الوثيقة</h3>
+        <button id="closeDetailModalBtn" type="button" class="p-1 text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detailContent" class="space-y-3 text-sm"></div>
+      <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+        <button id="toggleLegalHoldBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold transition"></button>
+        <button id="closeDetailFooterBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm shadow-lg">
+    <i data-lucide="check-circle" class="w-4 h-4 text-teal-400"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    const TAXONOMY = [
+      { code: "IA-01-01-001", title: "الأنظمة واللوائح التنفيذية للتأمين", sector: "01", sectorName: "تنظيمية وتشريعية", security: "PUBLIC", retention: "حفظ دائم", years: 100, disposition: "ترحيل للمركز الوطني (NCAR)" },
+      { code: "IA-01-01-002", title: "القواعد والتعليمات والتعاميم الرقابية", sector: "01", sectorName: "تنظيمية وتشريعية", security: "PUBLIC", retention: "حفظ دائم", years: 100, disposition: "حفظ إلكتروني دائم" },
+      { code: "IA-01-02-001", title: "محاضر وقرارات مجلس الإدارة", sector: "01", sectorName: "تنظيمية وتشريعية", security: "CONFIDENTIAL", retention: "30 سنة (15 نشط + 15 وسيط)", years: 30, disposition: "ترحيل للمركز الوطني (NCAR)" },
+      { code: "IA-02-01-001", title: "ملفات تراخيص شركات التأمين والوساطة", sector: "02", sectorName: "رقابية وتراخيص", security: "RESTRICTED", retention: "طوال السريان + 10 سنوات", years: 10, disposition: "ترحيل للمركز الوطني (NCAR)" },
+      { code: "IA-02-02-001", title: "تقارير التفتيش الميداني والمكتبي", sector: "02", sectorName: "رقابية وتراخيص", security: "CONFIDENTIAL", retention: "10 سنوات من إغلاق الملاحظات", years: 10, disposition: "ترحيل للمركز الوطني (NCAR)" },
+      { code: "IA-02-02-002", title: "محاضر المخالفات والجزاءات والغرامات", sector: "02", sectorName: "رقابية وتراخيص", security: "CONFIDENTIAL", retention: "15 سنة من تنفيذ القرار", years: 15, disposition: "حفظ دائم (ملف الشركة)" },
+      { code: "IA-02-04-001", title: "ملفات وقرارات لجان الفصل في المنازعات", sector: "02", sectorName: "رقابية وتراخيص", security: "TOP_SECRET", retention: "15 سنة من الحكم النهائي", years: 15, disposition: "ترحيل للمركز الوطني (NCAR)" },
+      { code: "IA-02-04-002", title: "شكاوى المؤمن لهم وتسويات المطالبات", sector: "02", sectorName: "رقابية وتراخيص", security: "RESTRICTED", retention: "5 سنوات من إغلاق الشكوى", years: 5, disposition: "إتلاف آمن" },
+      { code: "IA-03-01-001", title: "الميزانية السنوية والحسابات الختامية", sector: "03", sectorName: "مالية وإدارية", security: "RESTRICTED", retention: "10 سنوات", years: 10, disposition: "ترحيل للمركز الوطني (NCAR)" },
+      { code: "IA-03-02-001", title: "عقود المشتريات والمنافسات الحكومية", sector: "03", sectorName: "مالية وإدارية", security: "RESTRICTED", retention: "طوال العقد + 10 سنوات", years: 10, disposition: "إتلاف آمن" }
+    ];
+
+    let documents = [
+      { id: "DOC-9001", ncar: "IA-01-01-001", sector: "01", title: "اللائحة التنفيذية المحدثة لنشاط الوساطة التأمينية", entity: "هيئة التأمين (داخلي)", security: "PUBLIC", retention: "حفظ دائم", legalHold: false, domain: "LICENSING", meta: { "رقم المرجع": "REG-2026-04", "الحالة": "نافذة" } },
+      { id: "DOC-9002", ncar: "IA-01-01-002", sector: "01", title: "تعميم ضوابط تسعير التأمين الصحي الإلزامي", entity: "جميع شركات التأمين", security: "PUBLIC", retention: "حفظ دائم", legalHold: false, domain: "LICENSING", meta: { "رقم التعميم": "CIR-2026-19", "تاريخ النفاذ": "2026-11-01" } },
+      { id: "DOC-9003", ncar: "IA-02-01-001", sector: "02", title: "ملف تجديد ترخيص مزاولة النشاط - شركة الوفاء للتأمين", entity: "شركة الوفاء للتأمين التعاوني", security: "RESTRICTED", retention: "ساري + 10 سنوات", legalHold: false, domain: "LICENSING", meta: { "رقم الترخيص": "LIC-44021", "فئة النشاط": "تأمين عام وصحي", "تاريخ الانتهاء": "2028-06-30" } },
+      { id: "DOC-9004", ncar: "IA-02-02-001", sector: "02", title: "تقرير التفتيش الميداني الدوري - الربع الثالث", entity: "الشركة الخليجية لإعادة التأمين", security: "CONFIDENTIAL", retention: "10 سنوات", legalHold: false, domain: "INSPECTION", meta: { "رقم المهمة": "INSP-2026-88", "نوع الفحص": "ميداني", "مستوى الخطورة": "متوسط" } },
+      { id: "DOC-9005", ncar: "IA-02-02-002", sector: "02", title: "قرار لجنة المخالفات رقم 412 بشأن تأخر تسوية المطالبات", entity: "شركة الأفق للتأمين", security: "CONFIDENTIAL", retention: "15 سنة", legalHold: true, domain: "INSPECTION", meta: { "رقم المهمة": "INSP-2026-54", "مرجع الجزاء": "PEN-412-2026", "مستوى الخطورة": "مرتفع" } },
+      { id: "DOC-9006", ncar: "IA-02-04-001", sector: "02", title: "ملف دعوى منازعة تأمينية - تغطية ممتلكات تجارية", entity: "شركة المدار للتأمين", security: "TOP_SECRET", retention: "15 سنة", legalHold: true, domain: "COMPLAINTS", meta: { "رقم الدعوى": "CASE-7710", "هوية الشاكي": "******4821", "قيمة المطالبة": "450,000 ر.س" } },
+      { id: "DOC-9007", ncar: "IA-02-04-002", sector: "02", title: "شكوى مؤمّن له بشأن رفض مطالبة مركبات", entity: "شركة الأمان للتأمين", security: "RESTRICTED", retention: "5 سنوات", legalHold: false, domain: "COMPLAINTS", meta: { "رقم الشكوى": "CMP-98210", "هوية الشاكي": "******1234", "فرع التأمين": "مركبات" } },
+      { id: "DOC-9008", ncar: "IA-03-02-001", sector: "03", title: "عقد تطوير بوابة التكامل الرقابي والربط الآلي", entity: "شركة التقنية الوطنية", security: "RESTRICTED", retention: "العقد + 10 سنوات", legalHold: false, domain: "LICENSING", meta: { "رقم العقد": "CNT-2026-11", "تاريخ الانتهاء": "2028-12-31" } }
+    ];
+
+    const WORKFLOW_STAGES = [
+      "1. إنشاء المسودة",
+      "2. المراجعة القانونية والفنية",
+      "3. استطلاع المرئيات",
+      "4. التوقيع الإلكتروني (نفاذ)",
+      "5. الترقيم والأرشفة (NCAR)",
+      "6. التعميم وتوثيق الاستلام"
+    ];
+
+    let circulars = [
+      { id: "WF-101", title: "تعميم حوكمة مطالبات التأمين الطبي الفورية", owner: "إدارة السياسات والتشريعات", stage: 3, sla: "متبقي 18 ساعة" },
+      { id: "WF-102", title: "مسودة قواعد ترخيص شركات التقنية التأمينية (Insurtech)", owner: "إدارة التراخيص", stage: 1, sla: "متبقي 3 أيام" },
+      { id: "WF-103", title: "تعميم تحديث نماذج الإفصاح المالي الربع سنوية", owner: "قطاع الرقابة", stage: 5, sla: "مكتمل ومنشور" }
+    ];
+
+    const EVAL_DOMAINS = [
+      { id: "d1", name: "الامتثال للوائح NCAR و NCA و PDPL", weight: 0.25, scores: [4.5, 4.0, 3.5] },
+      { id: "d2", name: "الكفاءة الوظيفية ومحرك سير العمل والـ OCR", weight: 0.25, scores: [4.0, 4.5, 3.5] },
+      { id: "d3", name: "البنية التقنية والتكامل والربط (نفاذ/APIs)", weight: 0.15, scores: [4.5, 4.0, 3.0] },
+      { id: "d4", name: "الخبرة السابقة في الجهات الحكومية والتأمينية", weight: 0.15, scores: [4.5, 3.5, 3.5] },
+      { id: "d5", name: "خطة التنفيذ ونقل المعرفة والدعم الفني (SLA)", weight: 0.20, scores: [4.0, 4.0, 4.0] }
+    ];
+
+    const SECURITY_BADGES = {
+      PUBLIC: { label: "عام", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      RESTRICTED: { label: "مقيد", cls: "bg-blue-50 text-blue-700 border-blue-200" },
+      CONFIDENTIAL: { label: "سري", cls: "bg-amber-50 text-amber-700 border-amber-200" },
+      TOP_SECRET: { label: "سري للغاية", cls: "bg-rose-50 text-rose-700 border-rose-200" }
+    };
+
+    let categoryChartInstance = null;
+    let securityChartInstance = null;
+    let evalChartInstance = null;
+    let currentTaxFilter = "ALL";
+    let activeDetailDocId = null;
+
+    const SECURITY_RANK = { PUBLIC: 1, RESTRICTED: 2, CONFIDENTIAL: 3, TOP_SECRET: 4 };
+    const USERS_DB = {
+      "admin@ia.gov.sa": {
+        email: "admin@ia.gov.sa",
+        name: "عبدالله السالم",
+        role: "مدير إدارة الوثائق والمحفوظات",
+        maxSecurity: "TOP_SECRET",
+        allowedPrefixes: ["IA-"],
+        canToggleHold: true,
+        scopeDesc: "وصول كامل لجميع القطاعات ومستويات السرية"
+      },
+      "inspector@ia.gov.sa": {
+        email: "inspector@ia.gov.sa",
+        name: "فهد العتيبي",
+        role: "مفتش رقابي أول",
+        maxSecurity: "CONFIDENTIAL",
+        allowedPrefixes: ["IA-01-", "IA-02-01-", "IA-02-02-"],
+        canToggleHold: true,
+        scopeDesc: "الوثائق التنظيمية، التراخيص، والتفتيش (حتى مستوى سري)"
+      },
+      "licensing@ia.gov.sa": {
+        email: "licensing@ia.gov.sa",
+        name: "نورة القحطاني",
+        role: "أخصائي التراخيص",
+        maxSecurity: "RESTRICTED",
+        allowedPrefixes: ["IA-01-01-", "IA-02-01-"],
+        canToggleHold: false,
+        scopeDesc: "الأنظمة العامة وملفات التراخيص فقط (حتى مستوى مقيد)"
+      },
+      "complaints@ia.gov.sa": {
+        email: "complaints@ia.gov.sa",
+        name: "سارة الدوسري",
+        role: "أخصائي حماية العملاء والشكاوى",
+        maxSecurity: "RESTRICTED",
+        allowedPrefixes: ["IA-01-01-", "IA-02-04-002"],
+        canToggleHold: false,
+        scopeDesc: "التعاميم العامة وشكاوى المؤمن لهم فقط (حتى مستوى مقيد)"
+      }
+    };
+
+    let currentUser = USERS_DB["admin@ia.gov.sa"];
+
+    function canAccessDoc(doc) {
+      if (!currentUser) return false;
+      const docRank = SECURITY_RANK[doc.security] || 1;
+      const userRank = SECURITY_RANK[currentUser.maxSecurity] || 1;
+      if (docRank > userRank) return false;
+      return currentUser.allowedPrefixes.some(p => doc.ncar.startsWith(p));
+    }
+
+    function getAccessibleDocs() {
+      return documents.filter(canAccessDoc);
+    }
+
+    function applyUserSession(user) {
+      currentUser = user;
+      document.getElementById("userRoleLabel").textContent = `${user.name} (${user.role})`;
+      document.getElementById("userEmailLabel").textContent = user.email;
+      document.getElementById("userClearanceLabel").textContent = `الصلاحية: ${SECURITY_BADGES[user.maxSecurity].label}`;
+      document.getElementById("loginOverlay").classList.add("hidden");
+      updateKPIs();
+      renderDocuments();
+      renderCharts();
+      showToast(`مرحباً ${user.name} — تم تفعيل صلاحيات (${SECURITY_BADGES[user.maxSecurity].label})`);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const errBox = document.getElementById("loginError");
+      if (USERS_DB[email]) {
+        errBox.classList.add("hidden");
+        applyUserSession(USERS_DB[email]);
+      } else if (email.endsWith("@ia.gov.sa")) {
+        errBox.classList.add("hidden");
+        applyUserSession({
+          email,
+          name: email.split("@")[0],
+          role: "موظف هيئة التأمين (صلاحية قياسية)",
+          maxSecurity: "RESTRICTED",
+          allowedPrefixes: ["IA-01-01-"],
+          canToggleHold: false,
+          scopeDesc: "الوثائق التنظيمية العامة والمقيدة فقط"
+        });
+      } else {
+        errBox.textContent = "يرجى استخدام بريد وظيفي ينتهي بـ @ia.gov.sa أو اختيار أحد الحسابات التجريبية أدناه.";
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    document.querySelectorAll(".demo-login-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const email = btn.dataset.demoEmail;
+        document.getElementById("loginEmail").value = email;
+        document.getElementById("loginError").classList.add("hidden");
+        applyUserSession(USERS_DB[email]);
+      });
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      document.getElementById("loginOverlay").classList.remove("hidden");
+      document.getElementById("sidebar").classList.add("translate-x-full");
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 3000);
+    }
+
+    // Navigation
+    const TAB_META = {
+      dashboard: ["لوحة القيادة التنفيذية", "نظرة شاملة على مستودع الوثائق والامتثال لـ NCAR وضوابط NCA"],
+      documents: ["مستودع الوثائق والبيانات الوصفية", "البحث الذكي، التصفية حسب السرية، وإدارة التجميد القانوني (Legal Hold)"],
+      taxonomy: ["شجرة التصنيف والترميز (NCAR)", "دليل الترميز الموحد وجداول مدد الحفظ والمصير النهائي لوثائق هيئة التأمين"],
+      workflow: ["محرك سير العمل للتعاميم واللوائح", "إدارة مراحل الاعتماد والتوقيع الإلكتروني عبر «نفاذ» والتعميم على الشركات"],
+      evaluation: ["مصفوفة التقييم الفني للموردين (RFP)", "محاكاة تقييم عروض الشركات وفق الأوزان المعتمدة وبوابات الإلزام"]
+    };
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.getElementById("pageTitle").textContent = TAB_META[tabId][0];
+      document.getElementById("pageSubtitle").textContent = TAB_META[tabId][1];
+      document.getElementById("sidebar").classList.add("translate-x-full");
+      if (tabId === "dashboard") renderCharts();
+      if (tabId === "evaluation") renderEvalChart();
+    }
+
+    document.getElementById("mainNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-item");
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("translate-x-full");
+    });
+    document.getElementById("closeSidebarBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.add("translate-x-full");
+    });
+
+    // Dashboard & Charts
+    function updateKPIs() {
+      const accessible = getAccessibleDocs();
+      document.getElementById("kpiTotalDocs").textContent = accessible.length;
+      document.getElementById("kpiLegalHold").textContent = accessible.filter(d => d.legalHold).length;
+      document.getElementById("kpiActiveWorkflows").textContent = circulars.filter(c => c.stage < 5).length;
+    }
+
+    function renderCharts() {
+      const accessible = getAccessibleDocs();
+      const catCounts = [
+        accessible.filter(d => d.sector === "01").length,
+        accessible.filter(d => d.sector === "02").length,
+        accessible.filter(d => d.sector === "03").length
+      ];
+      const secCounts = [
+        accessible.filter(d => d.security === "PUBLIC").length,
+        accessible.filter(d => d.security === "RESTRICTED").length,
+        accessible.filter(d => d.security === "CONFIDENTIAL").length,
+        accessible.filter(d => d.security === "TOP_SECRET").length
+      ];
+
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(document.getElementById("categoryChart"), {
+        type: "bar",
+        data: {
+          labels: ["01 تنظيمية وتشريعية", "02 رقابية وتراخيص", "03 مالية وإدارية"],
+          datasets: [{
+            label: "عدد الوثائق",
+            data: catCounts,
+            backgroundColor: ["#0f2942", "#0d9488", "#64748b"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      if (securityChartInstance) securityChartInstance.destroy();
+      securityChartInstance = new Chart(document.getElementById("securityChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["عام", "مقيد", "سري", "سري للغاية"],
+          datasets: [{
+            data: secCounts,
+            backgroundColor: ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+    }
+
+    // Documents Table
+    function renderDocuments() {
+      const q = document.getElementById("docSearchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("docCatFilter").value;
+      const sec = document.getElementById("docSecFilter").value;
+
+      const accessible = getAccessibleDocs();
+      const hiddenCount = documents.length - accessible.length;
+      const bannerEl = document.getElementById("rbacBannerText");
+      if (bannerEl && currentUser) {
+        bannerEl.textContent = hiddenCount > 0
+          ? `نطاق حسابك (${currentUser.role}): ${currentUser.scopeDesc} — تم حجب ${hiddenCount} وثائق خارج صلاحياتك.`
+          : `نطاق حسابك (${currentUser.role}): ${currentUser.scopeDesc} (عرض كامل).`;
+      }
+
+      const filtered = accessible.filter(d => {
+        const matchQ = !q || d.title.toLowerCase().includes(q) || d.ncar.toLowerCase().includes(q) || d.entity.toLowerCase().includes(q);
+        const matchCat = cat === "ALL" || d.sector === cat;
+        const matchSec = sec === "ALL" || d.security === sec;
+        return matchQ && matchCat && matchSec;
+      });
+
+      const tbody = document.getElementById("docsTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">لا توجد وثائق مطابقة لخيارات البحث.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(d => {
+        const badge = SECURITY_BADGES[d.security];
+        const statusBadge = d.legalHold
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">تجميد قانوني</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">نشطة</span>`;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-[#0f2942]">${d.ncar}</td>
+            <td class="px-4 py-3 font-medium text-slate-800">
+              <div>${d.title}</div>
+              ${d.fileName ? `<div class="text-[11px] text-teal-700 font-normal mt-0.5 flex items-center gap-1">مرفق: ${d.fileName}</div>` : ""}
+            </td>
+            <td class="px-4 py-3 text-slate-600">${d.entity}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-md border text-xs font-semibold ${badge.cls}">${badge.label}</span></td>
+            <td class="px-4 py-3 text-xs text-slate-600">${d.retention}</td>
+            <td class="px-4 py-3">${statusBadge}</td>
+            <td class="px-4 py-3 text-center">
+              <button type="button" data-doc-id="${d.id}" class="view-doc-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-xs font-semibold text-slate-700 transition">التفاصيل</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("docSearchInput").addEventListener("input", renderDocuments);
+    document.getElementById("docCatFilter").addEventListener("change", renderDocuments);
+    document.getElementById("docSecFilter").addEventListener("change", renderDocuments);
+
+    document.getElementById("docsTableBody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".view-doc-btn");
+      if (!btn) return;
+      openDetailModal(btn.dataset.docId);
+    });
+
+    // Document Details Modal
+    function openDetailModal(docId) {
+      const doc = documents.find(d => d.id === docId);
+      if (!doc) return;
+      activeDetailDocId = docId;
+      document.getElementById("detailTitle").textContent = doc.title;
+      const badge = SECURITY_BADGES[doc.security];
+      const metaRows = Object.entries(doc.meta).map(([k, v]) => `
+        <div class="flex justify-between py-1.5 border-b border-slate-100">
+          <span class="text-slate-500">${k}</span>
+          <span class="font-semibold text-slate-800">${v}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("detailContent").innerHTML = `
+        <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div><span class="text-slate-500 block">رمز NCAR:</span><span class="font-mono font-bold text-[#0f2942]">${doc.ncar}</span></div>
+          <div><span class="text-slate-500 block">مستوى السرية:</span><span class="font-bold">${badge.label}</span></div>
+          <div><span class="text-slate-500 block">الجهة / الشركة:</span><span class="font-bold">${doc.entity}</span></div>
+          <div><span class="text-slate-500 block">مدة الحفظ:</span><span class="font-bold">${doc.retention}</span></div>
+        </div>
+        <div class="space-y-1">
+          <div class="font-bold text-xs text-slate-500 uppercase">البيانات الوصفية التخصصية (${doc.domain})</div>
+          ${metaRows}
+        </div>
+        ${doc.fileUrl ? `
+          <div class="space-y-2 pt-2 border-t border-slate-200">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-slate-600">معاينة الملف المرفق (${doc.fileName})</span>
+              <a href="${doc.fileUrl}" download="${doc.fileName}" class="text-xs text-teal-700 font-semibold hover:underline">تحميل الملف</a>
+            </div>
+            ${doc.fileType && doc.fileType.startsWith("image/")
+              ? `<img src="${doc.fileUrl}" alt="${doc.fileName}" class="max-h-56 w-full object-contain rounded-lg border border-slate-200 bg-slate-50" />`
+              : `<iframe src="${doc.fileUrl}" title="${doc.fileName}" class="w-full h-56 rounded-lg border border-slate-200 bg-slate-50"></iframe>`
+            }
+          </div>
+        ` : `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500">نسخة نظامية مؤرشفة بصيغة PDF/A في المستودع المركزي.</div>`}
+      `;
+
+      const holdBtn = document.getElementById("toggleLegalHoldBtn");
+      if (!currentUser.canToggleHold) {
+        holdBtn.classList.add("hidden");
+      } else {
+        holdBtn.classList.remove("hidden");
+        if (doc.legalHold) {
+          holdBtn.textContent = "إلغاء التجميد القانوني";
+          holdBtn.className = "px-4 py-2 rounded-lg text-xs font-semibold bg-slate-200 text-slate-800 hover:bg-slate-300 transition";
+        } else {
+          holdBtn.textContent = "تفعيل التجميد القانوني (Legal Hold)";
+          holdBtn.className = "px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 transition";
+        }
+      }
+
+      document.getElementById("docDetailModal").classList.remove("hidden");
+      document.getElementById("docDetailModal").classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("docDetailModal").classList.add("hidden");
+      document.getElementById("docDetailModal").classList.remove("flex");
+    }
+    document.getElementById("closeDetailModalBtn").addEventListener("click", closeDetailModal);
+    document.getElementById("closeDetailFooterBtn").addEventListener("click", closeDetailModal);
+    document.getElementById("toggleLegalHoldBtn").addEventListener("click", () => {
+      const doc = documents.find(d => d.id === activeDetailDocId);
+      if (!doc) return;
+      doc.legalHold = !doc.legalHold;
+      updateKPIs();
+      renderDocuments();
+      openDetailModal(doc.id);
+      showToast(doc.legalHold ? "تم تفعيل التجميد القانوني على الوثيقة" : "تم إلغاء التجميد القانوني");
+    });
+
+    // Add Document Modal & Dynamic JSON Schema Fields
+    function renderDynamicDomainFields() {
+      const domain = document.getElementById("newDocDomain").value;
+      const box = document.getElementById("dynamicDomainFields");
+      if (domain === "LICENSING") {
+        box.innerHTML = `
+          <div class="text-xs font-bold text-[#0f2942]">حقول التراخيص (LicensingMetadata)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="dynLicNo" type="text" required placeholder="رقم الترخيص (مثال: LIC-5501)" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs" />
+            <input id="dynLicLine" type="text" required placeholder="فئة النشاط (مثال: تأمين عام)" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs" />
+          </div>
+        `;
+      } else if (domain === "INSPECTION") {
+        box.innerHTML = `
+          <div class="text-xs font-bold text-[#0f2942]">حقول التفتيش (InspectionMetadata)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="dynInspId" type="text" required placeholder="رقم المهمة (مثال: INSP-2026-99)" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs" />
+            <select id="dynRisk" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs">
+              <option value="منخفض">خطورة: منخفض</option>
+              <option value="متوسط">خطورة: متوسط</option>
+              <option value="مرتفع">خطورة: مرتفع</option>
+              <option value="حرج">خطورة: حرج</option>
+            </select>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="text-xs font-bold text-[#0f2942]">حقول الشكاوى والمنازعات (ComplaintsMetadata - PDPL)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="dynCaseNo" type="text" required placeholder="رقم الشكوى/الدعوى (مثال: CASE-8821)" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs" />
+            <input id="dynIdLast4" type="text" maxlength="4" pattern="[0-9]{4}" required placeholder="آخر 4 أرقام من الهوية (للتقنيع)" class="px-3 py-2 border border-slate-300 rounded-lg bg-white text-xs" />
+          </div>
+        `;
+      }
+    }
+
+    let pendingUploadFile = null;
+
+    function handleSelectedFile(file) {
+      if (!file) return;
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingUploadFile = {
+          fileName: file.name,
+          fileType: file.type || "application/pdf",
+          fileSize: sizeKb + " KB",
+          fileUrl: reader.result
+        };
+        document.getElementById("selectedFileInfo").textContent = `تم إرفاق: ${file.name} (${sizeKb} كيلوبايت)`;
+        const ocrBar = document.getElementById("ocrActionBar");
+        ocrBar.classList.remove("hidden");
+        ocrBar.classList.add("flex");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function simulateArabicOcr() {
+      if (!pendingUploadFile) return;
+      const btn = document.getElementById("runOcrBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري المسح الضوئي واستخلاص البيانات...";
+      setTimeout(() => {
+        const fname = pendingUploadFile.fileName.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+        const titleEl = document.getElementById("newDocTitle");
+        const entityEl = document.getElementById("newDocEntity");
+        if (!titleEl.value.trim()) {
+          titleEl.value = fname.length > 3 ? `وثيقة مؤرشفة: ${fname}` : "تقرير فحص وتدقيق رقابي - مستخلص آلياً";
+        }
+        if (!entityEl.value.trim()) {
+          entityEl.value = "شركة التعاونية للتأمين";
+        }
+        if (fname.includes("تفتيش") || fname.toLowerCase().includes("insp")) {
+          document.getElementById("newDocNcar").value = "IA-02-02-001";
+          document.getElementById("newDocSecurity").value = "CONFIDENTIAL";
+          document.getElementById("newDocDomain").value = "INSPECTION";
+          renderDynamicDomainFields();
+          const inspEl = document.getElementById("dynInspId");
+          if (inspEl) inspEl.value = "INSP-2026-OCR";
+        } else if (fname.includes("شكوى") || fname.toLowerCase().includes("case")) {
+          document.getElementById("newDocNcar").value = "IA-02-04-002";
+          document.getElementById("newDocSecurity").value = "RESTRICTED";
+          document.getElementById("newDocDomain").value = "COMPLAINTS";
+          renderDynamicDomainFields();
+          const cEl = document.getElementById("dynCaseNo");
+          const idEl = document.getElementById("dynIdLast4");
+          if (cEl) cEl.value = "CASE-2026-OCR";
+          if (idEl) idEl.value = "5920";
+        } else {
+          const licEl = document.getElementById("dynLicNo");
+          const lineEl = document.getElementById("dynLicLine");
+          if (licEl && !licEl.value) licEl.value = "LIC-2026-884";
+          if (lineEl && !lineEl.value) lineEl.value = "تأمين عام وصحي";
+        }
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="scan-text" class="w-3.5 h-3.5"></i><span>إعادة تشغيل الـ OCR</span>`;
+        if (window.lucide) lucide.createIcons();
+        showToast("تم استخلاص البيانات الوصفية بالـ OCR العربي بنجاح");
+      }, 500);
+    }
+
+    document.getElementById("pickFileBtn").addEventListener("click", () => {
+      document.getElementById("newDocFile").click();
+    });
+    document.getElementById("newDocFile").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) handleSelectedFile(e.target.files[0]);
+    });
+    const dropZone = document.getElementById("fileDropZone");
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-teal-500", "bg-teal-50/40");
+    });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-teal-500", "bg-teal-50/40");
+    });
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-teal-500", "bg-teal-50/40");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleSelectedFile(e.dataTransfer.files[0]);
+    });
+    document.getElementById("runOcrBtn").addEventListener("click", simulateArabicOcr);
+
+    document.getElementById("newDocDomain").addEventListener("change", renderDynamicDomainFields);
+    document.getElementById("openAddDocBtn").addEventListener("click", () => {
+      pendingUploadFile = null;
+      document.getElementById("newDocFile").value = "";
+      document.getElementById("selectedFileInfo").textContent = "يدعم PDF, PNG, JPG مع استخلاص البيانات تلقائياً (Arabic OCR)";
+      document.getElementById("ocrActionBar").classList.add("hidden");
+      document.getElementById("ocrActionBar").classList.remove("flex");
+      renderDynamicDomainFields();
+      document.getElementById("addDocModal").classList.remove("hidden");
+      document.getElementById("addDocModal").classList.add("flex");
+    });
+
+    function closeAddModal() {
+      document.getElementById("addDocModal").classList.add("hidden");
+      document.getElementById("addDocModal").classList.remove("flex");
+    }
+    document.getElementById("closeAddModalBtn").addEventListener("click", closeAddModal);
+    document.getElementById("cancelAddModalBtn").addEventListener("click", closeAddModal);
+
+    document.getElementById("addDocForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ncar = document.getElementById("newDocNcar").value;
+      const sector = ncar.split("-")[1];
+      const domain = document.getElementById("newDocDomain").value;
+      let meta = {};
+      if (domain === "LICENSING") {
+        meta = { "رقم الترخيص": document.getElementById("dynLicNo").value, "فئة النشاط": document.getElementById("dynLicLine").value };
+      } else if (domain === "INSPECTION") {
+        meta = { "رقم المهمة": document.getElementById("dynInspId").value, "مستوى الخطورة": document.getElementById("dynRisk").value };
+      } else {
+        meta = { "رقم الشكوى": document.getElementById("dynCaseNo").value, "هوية الشاكي": "******" + document.getElementById("dynIdLast4").value };
+      }
+
+      const taxMatch = TAXONOMY.find(t => t.code === ncar);
+      documents.unshift({
+        id: "DOC-" + (9000 + documents.length + 1),
+        ncar,
+        sector,
+        title: document.getElementById("newDocTitle").value.trim(),
+        entity: document.getElementById("newDocEntity").value.trim(),
+        security: document.getElementById("newDocSecurity").value,
+        retention: taxMatch ? taxMatch.retention : "10 سنوات",
+        legalHold: document.getElementById("newDocLegalHold").checked,
+        domain,
+        meta,
+        fileName: pendingUploadFile ? pendingUploadFile.fileName : null,
+        fileType: pendingUploadFile ? pendingUploadFile.fileType : null,
+        fileUrl: pendingUploadFile ? pendingUploadFile.fileUrl : null
+      });
+
+      document.getElementById("addDocForm").reset();
+      closeAddModal();
+      updateKPIs();
+      renderDocuments();
+      renderCharts();
+      showToast("تمت فهرسة الوثيقة والتحقق من مخطط البيانات بنجاح");
+    });
+
+    // Taxonomy Table
+    function renderTaxonomy() {
+      const q = document.getElementById("taxSearchInput").value.trim().toLowerCase();
+      const list = TAXONOMY.filter(t => {
+        const matchSector = currentTaxFilter === "ALL" || t.sector === currentTaxFilter;
+        const matchQ = !q || t.code.toLowerCase().includes(q) || t.title.toLowerCase().includes(q);
+        return matchSector && matchQ;
+      });
+
+      document.getElementById("taxonomyTableBody").innerHTML = list.map(t => {
+        const badge = SECURITY_BADGES[t.security];
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-mono text-xs font-bold text-[#0f2942]">${t.code}</td>
+            <td class="px-4 py-3 font-medium text-slate-800">${t.title}</td>
+            <td class="px-4 py-3 text-slate-600 text-xs">${t.sectorName}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-md border text-xs font-semibold ${badge.cls}">${badge.label}</span></td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-700">${t.retention}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${t.disposition}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("taxSearchInput").addEventListener("input", renderTaxonomy);
+    document.querySelectorAll(".tax-filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTaxFilter = btn.dataset.taxFilter;
+        document.querySelectorAll(".tax-filter-btn").forEach(b => {
+          b.className = b.dataset.taxFilter === currentTaxFilter
+            ? "tax-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f2942] text-white"
+            : "tax-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        renderTaxonomy();
+      });
+    });
+
+    // Workflow
+    function renderWorkflows() {
+      const container = document.getElementById("workflowList");
+      container.innerHTML = circulars.map(c => {
+        const isDone = c.stage >= WORKFLOW_STAGES.length - 1;
+        const stepsHtml = WORKFLOW_STAGES.map((st, idx) => {
+          let cls = "bg-slate-100 text-slate-500 border-slate-200";
+          if (idx < c.stage || (isDone && idx === c.stage)) cls = "bg-emerald-50 text-emerald-700 border-emerald-300 font-semibold";
+          else if (idx === c.stage) cls = "bg-teal-600 text-white border-teal-700 font-bold shadow-sm";
+          return `<div class="px-2.5 py-2 rounded-lg border text-[11px] text-center ${cls}">${st}</div>`;
+        }).join("");
+
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-slate-800 text-sm">${c.title}</div>
+                <div class="text-xs text-slate-500">المسؤول: ${c.owner} | ${c.sla}</div>
+              </div>
+              ${isDone
+                ? `<span class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">تم التعميم والأرشفة الدائمة</span>`
+                : `<button type="button" data-wf-id="${c.id}" class="advance-wf-btn px-3.5 py-1.5 rounded-lg bg-[#0f2942] hover:bg-[#1a3f63] text-white text-xs font-semibold transition">اعتماد والانتقال للمرحلة التالية</button>`
+              }
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">${stepsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("workflowList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".advance-wf-btn");
+      if (!btn) return;
+      const wf = circulars.find(c => c.id === btn.dataset.wfId);
+      if (wf && wf.stage < WORKFLOW_STAGES.length - 1) {
+        wf.stage += 1;
+        if (wf.stage === WORKFLOW_STAGES.length - 1) wf.sla = "مكتمل ومنشور عبر API";
+        updateKPIs();
+        renderWorkflows();
+        showToast("تم اعتماد المرحلة وتحديث سجل التدقيق الإلكتروني");
+      }
+    });
+
+    // RFP Vendor Evaluation
+    function renderEvalTable() {
+      const tbody = document.getElementById("evalTableBody");
+      tbody.innerHTML = EVAL_DOMAINS.map((d, rowIdx) => `
+        <tr>
+          <td class="px-3 py-2.5 font-medium text-slate-800">${d.name}</td>
+          <td class="px-3 py-2.5 text-center font-semibold text-slate-600">${Math.round(d.weight * 100)}%</td>
+          ${[0, 1, 2].map(vIdx => `
+            <td class="px-3 py-2.5 text-center">
+              <input type="number" min="0" max="5" step="0.5" value="${d.scores[vIdx]}" data-row="${rowIdx}" data-vendor="${vIdx}" class="eval-input w-16 px-2 py-1 text-center border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+            </td>
+          `).join("")}
+        </tr>
+      `).join("");
+      recalcEval();
+    }
+
+    function recalcEval() {
+      const totals = [0, 0, 0];
+      EVAL_DOMAINS.forEach(d => {
+        for (let v = 0; v < 3; v++) {
+          totals[v] += (d.scores[v] / 5) * d.weight * 100;
+        }
+      });
+
+      ["A", "B", "C"].forEach((letter, idx) => {
+        const val = totals[idx];
+        document.getElementById(`evalTotal${letter}`).textContent = val.toFixed(1);
+        const pass = val >= 70;
+        document.getElementById(`evalStatus${letter}`).innerHTML = pass
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">مؤهل فنياً</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">غير مؤهل</span>`;
+      });
+      renderEvalChart(totals);
+    }
+
+    function renderEvalChart(totals) {
+      if (!totals) {
+        totals = [0, 0, 0];
+        EVAL_DOMAINS.forEach(d => {
+          for (let v = 0; v < 3; v++) totals[v] += (d.scores[v] / 5) * d.weight * 100;
+        });
+      }
+      if (evalChartInstance) evalChartInstance.destroy();
+      evalChartInstance = new Chart(document.getElementById("evalChart"), {
+        type: "bar",
+        data: {
+          labels: ["المورد أ", "المورد ب", "المورد ج"],
+          datasets: [{
+            label: "الدرجة الموزونة (من 100)",
+            data: totals.map(t => Number(t.toFixed(1))),
+            backgroundColor: totals.map(t => t >= 70 ? "#0d9488" : "#ef4444"),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, max: 100 } }
+        }
+      });
+    }
+
+    document.getElementById("evalTableBody").addEventListener("input", (e) => {
+      if (!e.target.classList.contains("eval-input")) return;
+      let val = parseFloat(e.target.value);
+      if (isNaN(val)) val = 0;
+      val = Math.max(0, Math.min(5, val));
+      const row = parseInt(e.target.dataset.row, 10);
+      const vendor = parseInt(e.target.dataset.vendor, 10);
+      EVAL_DOMAINS[row].scores[vendor] = val;
+      recalcEval();
+    });
+
+    document.getElementById("resetEvalBtn").addEventListener("click", () => {
+      const defaults = [[4.5, 4.0, 3.5], [4.0, 4.5, 3.5], [4.5, 4.0, 3.0], [4.5, 3.5, 3.5], [4.0, 4.0, 4.0]];
+      EVAL_DOMAINS.forEach((d, i) => d.scores = [...defaults[i]]);
+      renderEvalTable();
+      showToast("تمت إعادة ضبط درجات التقييم");
+    });
+
+    // Init
+    window.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+      updateKPIs();
+      renderDocuments();
+      renderTaxonomy();
+      renderWorkflows();
+      renderEvalTable();
+      renderCharts();
+    });
+  </script>
+</body>
+</html>
